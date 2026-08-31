@@ -1,12 +1,14 @@
 package com.lifegraph.service;
 
 import com.lifegraph.graph.DijkstraSolver;
+import com.lifegraph.graph.HospitalGraph;
 import com.lifegraph.model.*;
 import com.lifegraph.repository.HospitalRepository;
 import com.lifegraph.repository.OrganRepository;
 import com.lifegraph.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Service
@@ -18,15 +20,18 @@ public class TransitService {
     private final PatientRepository patientRepo;
     private final HospitalRepository hospitalRepo;
     private final DijkstraSolver dijkstra;
+    private final HospitalGraph hospitalGraph;
 
     public TransitService(OrganRepository organRepo,
                           PatientRepository patientRepo,
                           HospitalRepository hospitalRepo,
-                          DijkstraSolver dijkstra) {
+                          DijkstraSolver dijkstra,
+                          HospitalGraph hospitalGraph) {
         this.organRepo = organRepo;
         this.patientRepo = patientRepo;
         this.hospitalRepo = hospitalRepo;
         this.dijkstra = dijkstra;
+        this.hospitalGraph = hospitalGraph;
     }
 
     public synchronized TransitMission dispatch(Long organId, Long patientId,
@@ -112,6 +117,49 @@ public class TransitService {
             if (temperature != null) mission.setContainerTemperature(temperature);
             if (sealIntact  != null) mission.setSealIntact(sealIntact);
         }
+    }
+
+    /**
+     * Injects a dynamic traffic chokepoint mid-route and re-runs Dijkstra.
+     *
+     * <ol>
+     *   <li>Identifies the node at index {@code floor(path.size / 2)} of the current path.</li>
+     *   <li>Applies a 100× time penalty on every graph edge touching that node.</li>
+     *   <li>Re-runs Dijkstra from source → destination on the mutated graph.</li>
+     *   <li>Patches the active mission's route, distance, and ETA strings in-place
+     *       so the next {@code GET /api/transit/active} poll reflects the detour.</li>
+     * </ol>
+     *
+     * @return the ID of the blocked node, or {@code null} when there is no active mission
+     *         or the path is too short to have an intermediate node.
+     */
+    public synchronized Long injectChokepoint() {
+        TransitMission mission = activeMission.get();
+        if (mission == null || mission.getRoute() == null) return null;
+
+        List<Long> path = mission.getRoute().getPath();
+        if (path == null || path.size() < 3) return null; // need at least src → mid → dst
+
+        // Pick the middle intermediate node
+        int midIndex = path.size() / 2;
+        Long blockedNode = path.get(midIndex);
+
+        // Mutate the live graph — 100× time penalty
+        hospitalGraph.penalizeNode(blockedNode, 100.0);
+
+        // Re-run Dijkstra on the penalised graph
+        long window = 240L; // fallback ischemic window
+        TransitRoute detour = dijkstra.findShortestPath(
+                mission.getSourceHospitalId(),
+                mission.getTargetHospitalId(),
+                window);
+
+        // Update mission fields in-place (object is already stored in AtomicReference)
+        mission.setRoute(detour);
+        mission.setDistance(String.format("%.1f km", detour.getTotalDistanceKm()));
+        mission.setEta(String.format("%d min", Math.round(detour.getEstimatedMinutes())));
+
+        return blockedNode;
     }
 
     public synchronized boolean completeMission() {

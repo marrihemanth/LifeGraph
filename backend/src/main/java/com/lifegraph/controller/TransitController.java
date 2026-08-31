@@ -106,5 +106,53 @@ public class TransitController {
                 "sealIntact",  request.getSealIntact()  != null ? request.getSealIntact()  : "unchanged"
         ));
     }
+
+    // ── Dynamic Chokepoint ────────────────────────────────────────────────────
+
+    /**
+     * POST /api/transit/chokepoint
+     *
+     * Injects a simulated traffic chokepoint on the active mission route:
+     * 1. Identifies the mid-path node.
+     * 2. Applies 100× time penalty to every edge touching that node in the graph.
+     * 3. Re-runs Dijkstra — the algorithm naturally avoids the penalised node.
+     * 4. Patches mission.route, mission.distance and mission.eta in-place.
+     *
+     * The next GET /api/transit/active poll (every 3 s) automatically delivers
+     * the new route to the Driver Dashboard.
+     */
+    @PostMapping("/chokepoint")
+    public ResponseEntity<Map<String, Object>> injectChokepoint() {
+        TransitMission before = transitService.getActiveMission();
+        if (before == null) {
+            return ResponseEntity.status(409).body(Map.of(
+                    "status", "error",
+                    "message", "No active mission to apply chokepoint to"
+            ));
+        }
+
+        String oldDistance = before.getDistance();
+        String oldEta      = before.getEta();
+
+        Long blockedNode = transitService.injectChokepoint();
+
+        if (blockedNode == null) {
+            return ResponseEntity.status(409).body(Map.of(
+                    "status", "error",
+                    "message", "Route path too short for a mid-node chokepoint (need ≥ 3 hops)"
+            ));
+        }
+
+        TransitMission after = transitService.getActiveMission();
+        return ResponseEntity.ok(Map.of(
+                "status",       "rerouted",
+                "blockedNode",  blockedNode,
+                "oldDistance",  oldDistance,
+                "newDistance",  after.getDistance(),
+                "oldEta",       oldEta,
+                "newEta",       after.getEta(),
+                "newPath",      after.getRoute().getPath()
+        ));
+    }
 }
 

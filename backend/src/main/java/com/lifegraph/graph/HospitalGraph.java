@@ -59,4 +59,40 @@ public class HospitalGraph {
     public boolean hasNode(Long hospitalId) {
         return adjacency.containsKey(hospitalId);
     }
+
+    // ── Dynamic chokepoint injection ──────────────────────────────────────────
+
+    /**
+     * Simulates a severe traffic chokepoint at {@code blockedId} by
+     * multiplying every edge that touches that node by {@code PENALTY_FACTOR}.
+     *
+     * <p>Two sets of edges are penalised:
+     * <ol>
+     *   <li>All outbound edges <em>from</em> {@code blockedId}.</li>
+     *   <li>All inbound edges <em>to</em> {@code blockedId} (found by scanning all neighbour lists).</li>
+     * </ol>
+     *
+     * @param blockedId    hospital node to block
+     * @param penaltyFactor multiplier applied to {@code timeMinutes} (e.g. 100.0)
+     */
+    public synchronized void penalizeNode(Long blockedId, double penaltyFactor) {
+        // 1. Penalise outbound edges leaving the blocked node
+        List<Edge> outbound = adjacency.get(blockedId);
+        if (outbound != null) {
+            adjacency.put(blockedId, outbound.stream()
+                    .map(e -> new Edge(e.toId(), e.distanceKm(), e.timeMinutes() * penaltyFactor))
+                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
+        }
+
+        // 2. Penalise inbound edges from every other node that leads to blockedId
+        for (Map.Entry<Long, List<Edge>> entry : adjacency.entrySet()) {
+            if (entry.getKey().equals(blockedId)) continue;
+            List<Edge> updated = entry.getValue().stream()
+                    .map(e -> e.toId().equals(blockedId)
+                            ? new Edge(e.toId(), e.distanceKm(), e.timeMinutes() * penaltyFactor)
+                            : e)
+                    .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+            entry.setValue(updated);
+        }
+    }
 }

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import { LogOut, Navigation, Ambulance, Activity, X, MapPin, Clock, CheckCircle } from 'lucide-react';
+import { LogOut, Navigation, Ambulance, Activity, X, MapPin, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { getActiveTransit, completeTransit } from '../api/lifegraph';
+import { getActiveTransit, completeTransit, injectChokepoint } from '../api/lifegraph';
 
 // Fix leaflet default icon paths broken by bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -208,6 +208,8 @@ export default function DriverDashboard() {
   const navigate = useNavigate();
   const [showNavModal, setShowNavModal] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [chokepointToast, setChokepointToast] = useState(null); // { newEta, newDistance } | null
+  const [chokepointBusy, setChokepointBusy] = useState(false);
 
   const [mission, setMission] = useState({
     id: null,
@@ -296,18 +298,43 @@ export default function DriverDashboard() {
     }
   };
 
+  const handleChokepoint = async () => {
+    setChokepointBusy(true);
+    try {
+      const result = await injectChokepoint();
+      setChokepointToast({ newEta: result.newEta, newDistance: result.newDistance, oldEta: result.oldEta });
+      // Auto-dismiss after 6 seconds
+      setTimeout(() => setChokepointToast(null), 6000);
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Chokepoint injection failed';
+      setChokepointToast({ error: msg });
+      setTimeout(() => setChokepointToast(null), 5000);
+    } finally {
+      setChokepointBusy(false);
+    }
+  };
+
   // Derived telemetry alert state
   const isCritical = mission.containerTemperature > 6.0 || mission.sealIntact === false;
 
   return (
     <>
-      {/* CSS for flashing CRITICAL badge */}
+      {/* CSS for flashing CRITICAL badge + toast slide-in */}
       <style>{`
         @keyframes flash-critical {
           0%, 100% { opacity: 1; box-shadow: 0 0 14px 4px rgba(239,68,68,0.75); }
           50%       { opacity: 0.35; box-shadow: 0 0 4px 1px rgba(239,68,68,0.15); }
         }
         .badge-critical { animation: flash-critical 0.8s ease-in-out infinite; }
+        @keyframes chokepoint-flash {
+          0%, 100% { opacity: 1; } 50% { opacity: 0.6; }
+        }
+        .btn-chokepoint:not(:disabled) { animation: chokepoint-flash 1.8s ease-in-out infinite; }
+        @keyframes toast-slide {
+          from { transform: translateY(-12px); opacity: 0; }
+          to   { transform: translateY(0);     opacity: 1; }
+        }
+        .toast-reroute { animation: toast-slide 0.35s ease-out forwards; }
       `}</style>
       {/* Navigation Modal */}
       {showNavModal && (
@@ -430,6 +457,43 @@ export default function DriverDashboard() {
               >
                  Open Navigation Map <Navigation size={18} />
               </button>
+
+              {/* ── Chokepoint Injection ── */}
+              <button
+                onClick={handleChokepoint}
+                disabled={chokepointBusy}
+                className="btn-chokepoint w-full mt-3 py-3.5 rounded-xl bg-gradient-to-r from-orange-700 to-red-700 hover:from-orange-600 hover:to-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm flex justify-center items-center gap-2 border border-orange-500/40 shadow-[0_0_18px_rgba(249,115,22,0.3)] transition-all"
+              >
+                <AlertTriangle size={16} className="flex-shrink-0" />
+                {chokepointBusy ? 'Injecting Chokepoint…' : '⚠️ INJECT TRAFFIC CHOKEPOINT'}
+              </button>
+
+              {/* ── Reroute Toast ── */}
+              {chokepointToast && (
+                <div className={`toast-reroute mt-3 p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${
+                  chokepointToast.error
+                    ? 'bg-red-900/30 border-red-500/40 text-red-300'
+                    : 'bg-orange-900/30 border-orange-500/40 text-orange-200'
+                }`}>
+                  <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
+                  <div>
+                    {chokepointToast.error ? (
+                      <span>{chokepointToast.error}</span>
+                    ) : (
+                      <>
+                        <p className="font-bold text-orange-300">⚠️ Chokepoint detected! Rerouting Green Corridor.</p>
+                        <p className="text-xs text-orange-400/80 mt-0.5">
+                          ETA: <span className="line-through text-red-400">{chokepointToast.oldEta}</span>
+                          {' → '}
+                          <span className="text-emerald-400 font-bold">{chokepointToast.newEta}</span>
+                          {' '}· Distance updated to{' '}
+                          <span className="font-mono text-white">{chokepointToast.newDistance}</span>
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="text-center mt-3">
                 <button

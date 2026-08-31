@@ -33,6 +33,7 @@ export const getPatients = () => api.get('/patients').then(r => r.data)
 export const getDashboard = () => api.get('/dashboard').then(r => r.data)
 
 // ── Transit ───────────────────────────────────────────────────────────────────
-export const dispatchTransit = (payload) => api.post('/transit/dispatch', payload).then(r => r.data)
-export const getActiveTransit = () => api.get('/transit/active').then(r => r.data).catch(() => null)
-export const completeTransit = () => api.post('/transit/complete').then(r => r.data)
+export const dispatchTransit    = (payload) => api.post('/transit/dispatch', payload).then(r => r.data)
+export const getActiveTransit   = () => api.get('/transit/active').then(r => r.data).catch(() => null)
+export const completeTransit    = () => api.post('/transit/complete').then(r => r.data)
+export const injectChokepoint   = () => api.post('/transit/chokepoint').then(r => r.data)

@@ -37,6 +37,10 @@ public class Patient {
 
     private Long hospitalId;
 
+    /** Ayushman Bharat Digital Mission — 14-digit health account identifier */
+    @Column(name = "abha_id")
+    private String abhaId;
+
     @Enumerated(EnumType.STRING)
     private PatientStatus status = PatientStatus.WAITING;
 
@@ -83,6 +87,9 @@ public class Patient {
 
     public Long getHospitalId() { return hospitalId; }
     public void setHospitalId(Long hospitalId) { this.hospitalId = hospitalId; }
+
+    public String getAbhaId() { return abhaId; }
+    public void setAbhaId(String abhaId) { this.abhaId = abhaId; }
 
     public PatientStatus getStatus() { return status; }
     public void setStatus(PatientStatus status) { this.status = status; }

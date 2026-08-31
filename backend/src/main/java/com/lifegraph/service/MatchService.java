@@ -26,7 +26,17 @@ public class MatchService {
     public List<MatchResult> getMatches(Long organId) {
         Organ organ = organRepo.findById(organId)
                 .orElseThrow(() -> new IllegalArgumentException("Organ not found: " + organId));
-        return engine.rankMatches(organ);
+        List<MatchResult> results = engine.rankMatches(organ);
+
+        // ── ABDM enrichment: attach patient name + ABHA ID to each result ──
+        results.forEach(r -> {
+            patientRepo.findById(r.getPatientId()).ifPresent(p -> {
+                r.setPatientName(p.getName());
+                r.setAbhaId(p.getAbhaId());
+            });
+        });
+
+        return results;
     }
 
     /**

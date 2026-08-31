@@ -18,6 +18,12 @@ public class MatchResult {
     private Long organId;
     private Long patientId;
 
+    /** Full patient name — visible to clinical staff; masked in driver view */
+    private String patientName;
+
+    /** ABDM ABHA identifier — full value for hospital view, masked for driver */
+    private String abhaId;
+
     /** Combined compatibility score: 0.0 (worst) – 1.0 (perfect) */
     private double compatibilityScore;
 
@@ -60,6 +66,12 @@ public class MatchResult {
 
     public Long getPatientId() { return patientId; }
     public void setPatientId(Long patientId) { this.patientId = patientId; }
+
+    public String getPatientName() { return patientName; }
+    public void setPatientName(String patientName) { this.patientName = patientName; }
+
+    public String getAbhaId() { return abhaId; }
+    public void setAbhaId(String abhaId) { this.abhaId = abhaId; }
 
     public double getCompatibilityScore() { return compatibilityScore; }
     public void setCompatibilityScore(double c) { this.compatibilityScore = c; }

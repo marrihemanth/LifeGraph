@@ -44,11 +44,20 @@ export default function PatientList({ matches = [], onConfirm }) {
                 #{i + 1}
               </div>
 
-              {/* Patient ID + score bar */}
+              {/* Patient ID + name + score bar */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-1">
-                  <p className="font-semibold text-white text-sm">Patient #{m.patientId}</p>
-                  <span className="font-mono text-xs text-emerald-400">
+                <div className="flex items-center justify-between mb-0.5">
+                  <div>
+                    <p className="font-semibold text-white text-sm leading-tight">
+                      {m.patientName || `Patient #${m.patientId}`}
+                    </p>
+                    {m.abhaId && (
+                      <p className="text-[10px] font-mono text-cyan-500/80 leading-tight mt-0.5">
+                        🪪 {m.abhaId}
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-mono text-xs text-emerald-400 flex-shrink-0 ml-2">
                     {((m.compatibilityScore ?? 0) * 100).toFixed(1)}%
                   </span>
                 </div>

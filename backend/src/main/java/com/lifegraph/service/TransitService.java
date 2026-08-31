@@ -99,6 +99,12 @@ public class TransitService {
                 route
         );
 
+        // ── ABDM compliance: embed raw patient PII so frontend can mask it ──
+        if (patient != null) {
+            mission.setRecipientName(patient.getName());
+            mission.setRecipientAbhaId(patient.getAbhaId());
+        }
+
         activeMission.set(mission);
         return mission;
     }

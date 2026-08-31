@@ -23,6 +23,8 @@ public class TransitMission {
     private LocalDateTime dispatchedAt;
     private Double containerTemperature = 3.0;
     private boolean sealIntact = true;
+    private String recipientName;
+    private String recipientAbhaId;
 
     public TransitMission() {}
 
@@ -107,4 +109,10 @@ public class TransitMission {
 
     public boolean isSealIntact() { return sealIntact; }
     public void setSealIntact(boolean sealIntact) { this.sealIntact = sealIntact; }
+
+    public String getRecipientName() { return recipientName; }
+    public void setRecipientName(String recipientName) { this.recipientName = recipientName; }
+
+    public String getRecipientAbhaId() { return recipientAbhaId; }
+    public void setRecipientAbhaId(String recipientAbhaId) { this.recipientAbhaId = recipientAbhaId; }
 }

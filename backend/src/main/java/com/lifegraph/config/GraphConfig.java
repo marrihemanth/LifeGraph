@@ -110,24 +110,29 @@ public class GraphConfig {
             // HEART patients — compatible with O+ organ (d1)
             Patient p1 = new Patient("Suresh Reddy",   45, "O+",  "A2,A24,B7,B51,DR4,DR11",  OrganType.HEART,   9, yashoda.getId());
             p1.setStatus(PatientStatus.WAITING);
+            p1.setAbhaId("ABHA-9812-4412-8801");
             patientRepo.save(p1);
 
             Patient p5 = new Patient("Ravi Kumar",     29, "AB+", "A1,A3,B7,B44,DR4,DR15",   OrganType.HEART,  10, aig.getId());
             p5.setStatus(PatientStatus.WAITING);
+            p5.setAbhaId("ABHA-3341-7723-5509");
             patientRepo.save(p5);
 
             // KIDNEY patients — compatible with A+ organ (d2)
             Patient p3 = new Patient("Mohammed Irfan", 52, "A+",  "A1,A3,B8,B35,DR3,DR7",    OrganType.KIDNEY,  8, gandhi.getId());
             p3.setStatus(PatientStatus.WAITING);
+            p3.setAbhaId("ABHA-6670-2298-1143");
             patientRepo.save(p3);
 
             Patient p2 = new Patient("Anita Kumari",   38, "AB+", "A1,A23,B7,B44,DR4,DR15",  OrganType.KIDNEY,  7, kims.getId());
             p2.setStatus(PatientStatus.WAITING);
+            p2.setAbhaId("ABHA-1124-8856-7732");
             patientRepo.save(p2);
 
             // LIVER patient
             Patient p4 = new Patient("Lakshmi Devi",   61, "B+",  "A2,A28,B15,B44,DR4,DR13", OrganType.LIVER,   6, care.getId());
             p4.setStatus(PatientStatus.WAITING);
+            p4.setAbhaId("ABHA-5587-3390-4418");
             patientRepo.save(p4);
 
             // ── 6. Seed sample Organs (AVAILABLE so sidebar shows them) ──────────

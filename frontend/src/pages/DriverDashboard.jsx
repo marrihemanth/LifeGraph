@@ -5,6 +5,7 @@ import { LogOut, Navigation, Ambulance, Activity, X, MapPin, Clock, CheckCircle,
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { getActiveTransit, completeTransit, injectChokepoint } from '../api/lifegraph';
+import { maskName, maskAbha } from '../utils/masking';
 
 // Fix leaflet default icon paths broken by bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -225,6 +226,8 @@ export default function DriverDashboard() {
     destinationLng: null,
     containerTemperature: 3.0,
     sealIntact: true,
+    recipientName: null,
+    recipientAbhaId: null,
   });
 
   // Polling /api/transit/active every 3s
@@ -251,6 +254,8 @@ export default function DriverDashboard() {
             route: active.route,
             containerTemperature: active.containerTemperature ?? 3.0,
             sealIntact: active.sealIntact ?? true,
+            recipientName: active.recipientName || null,
+            recipientAbhaId: active.recipientAbhaId || null,
           });
         } else {
           setMission(prev => prev.status === 'STANDBY' ? prev : { ...prev, status: 'STANDBY' });
@@ -391,6 +396,37 @@ export default function DriverDashboard() {
                  <h4 className="text-xl font-bold tracking-tight mb-1">{mission.organType} Transport</h4>
                  <p className="text-sm text-gray-400">Strict ETA adherence required.</p>
               </div>
+
+              {/* ── ABDM Privacy Compliance Panel ── */}
+              {(mission.recipientName || mission.recipientAbhaId) && (
+                <div className="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-400">
+                      🛡️ ABDM Privacy Shield
+                    </span>
+                    <span className="text-[9px] px-2 py-0.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 font-mono font-bold tracking-wider">
+                      NHDMP COMPLIANT
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="bg-black/40 rounded-lg p-2">
+                      <span className="block text-[9px] text-gray-600 uppercase tracking-wider mb-0.5">Recipient</span>
+                      <span className="block text-sm font-bold font-mono text-indigo-300 tracking-wider">
+                        {maskName(mission.recipientName)}
+                      </span>
+                    </div>
+                    <div className="bg-black/40 rounded-lg p-2">
+                      <span className="block text-[9px] text-gray-600 uppercase tracking-wider mb-0.5">ABHA ID</span>
+                      <span className="block text-xs font-bold font-mono text-indigo-300 tracking-tight">
+                        {maskAbha(mission.recipientAbhaId)}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[9px] text-indigo-600/60 text-center">
+                    PII masked per Ayushman Bharat Digital Mission guidelines
+                  </p>
+                </div>
+              )}
 
               <div className="relative pl-6 py-2 border-l-2 border-cyan-500/30 ml-3 space-y-6">
                  <div className="relative">

@@ -221,6 +221,8 @@ export default function DriverDashboard() {
     originLng: null,
     destinationLat: null,
     destinationLng: null,
+    containerTemperature: 3.0,
+    sealIntact: true,
   });
 
   // Polling /api/transit/active every 3s
@@ -245,6 +247,8 @@ export default function DriverDashboard() {
             destinationLat: active.destinationLat,
             destinationLng: active.destinationLng,
             route: active.route,
+            containerTemperature: active.containerTemperature ?? 3.0,
+            sealIntact: active.sealIntact ?? true,
           });
         } else {
           setMission(prev => prev.status === 'STANDBY' ? prev : { ...prev, status: 'STANDBY' });
@@ -292,8 +296,19 @@ export default function DriverDashboard() {
     }
   };
 
+  // Derived telemetry alert state
+  const isCritical = mission.containerTemperature > 6.0 || mission.sealIntact === false;
+
   return (
     <>
+      {/* CSS for flashing CRITICAL badge */}
+      <style>{`
+        @keyframes flash-critical {
+          0%, 100% { opacity: 1; box-shadow: 0 0 14px 4px rgba(239,68,68,0.75); }
+          50%       { opacity: 0.35; box-shadow: 0 0 4px 1px rgba(239,68,68,0.15); }
+        }
+        .badge-critical { animation: flash-critical 0.8s ease-in-out infinite; }
+      `}</style>
       {/* Navigation Modal */}
       {showNavModal && (
         <NavigationModal mission={mission} onClose={() => setShowNavModal(false)} />
@@ -372,6 +387,40 @@ export default function DriverDashboard() {
                     <span className="block text-xs text-gray-500 mb-1">ETA</span>
                     <span className="text-xl font-bold text-cyan-400 font-mono">{mission.eta}</span>
                  </div>
+              </div>
+
+              {/* ── IoT Telemetry Panel ── */}
+              <div className="mt-4 bg-black/60 border border-gray-700/60 rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-widest text-gray-400">📡 Live IoT Telemetry</span>
+                  {isCritical ? (
+                    <span className="badge-critical flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-500/70 bg-red-500/20 text-red-300 text-xs font-bold">
+                      ⚠️ CRITICAL WARNING
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs font-bold">
+                      🟢 NOMINAL
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className={`p-3 rounded-lg border text-center ${mission.containerTemperature > 6.0 ? 'border-red-500/50 bg-red-500/10' : 'border-cyan-500/20 bg-cyan-500/5'}`}>
+                    <span className="block text-[10px] text-gray-500 uppercase tracking-wider mb-1">Temp 🌡️</span>
+                    <span className={`text-2xl font-bold font-mono ${mission.containerTemperature > 6.0 ? 'text-red-400' : 'text-cyan-300'}`}>
+                      {mission.containerTemperature?.toFixed(1)}°C
+                    </span>
+                    <span className="block text-[10px] text-gray-600 mt-0.5">Target: ≤ 6.0°C</span>
+                  </div>
+                  <div className={`p-3 rounded-lg border text-center ${!mission.sealIntact ? 'border-red-500/50 bg-red-500/10' : 'border-emerald-500/30 bg-emerald-500/5'}`}>
+                    <span className="block text-[10px] text-gray-500 uppercase tracking-wider mb-1">Seal 🔒</span>
+                    <span className={`text-lg font-bold ${!mission.sealIntact ? 'text-red-400' : 'text-emerald-400'}`}>
+                      {mission.sealIntact ? 'INTACT' : 'BREACHED'}
+                    </span>
+                    <span className="block text-[10px] text-gray-600 mt-0.5">
+                      {mission.sealIntact ? 'Container secured' : '⚠️ Check container'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* ── Open Navigation Map ── */}

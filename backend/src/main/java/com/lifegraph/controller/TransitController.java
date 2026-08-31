@@ -78,4 +78,33 @@ public class TransitController {
                 "message", completed ? "Mission completed successfully" : "No active mission to complete"
         ));
     }
+
+    // ── Telemetry ──────────────────────────────────────────────────────────────
+
+    public static class TelemetryRequest {
+        private Double temperature;
+        private Boolean sealIntact;
+
+        public Double getTemperature() { return temperature; }
+        public void setTemperature(Double temperature) { this.temperature = temperature; }
+
+        public Boolean getSealIntact() { return sealIntact; }
+        public void setSealIntact(Boolean sealIntact) { this.sealIntact = sealIntact; }
+    }
+
+    /**
+     * POST /api/transit/telemetry
+     * Accepts IoT payload { "temperature": 4.5, "sealIntact": true } and updates
+     * the active mission's live sensor readings.
+     */
+    @PostMapping("/telemetry")
+    public ResponseEntity<Map<String, Object>> updateTelemetry(@RequestBody TelemetryRequest request) {
+        transitService.updateTelemetry(request.getTemperature(), request.getSealIntact());
+        return ResponseEntity.ok(Map.of(
+                "status", "ok",
+                "temperature", request.getTemperature() != null ? request.getTemperature() : "unchanged",
+                "sealIntact",  request.getSealIntact()  != null ? request.getSealIntact()  : "unchanged"
+        ));
+    }
 }
+

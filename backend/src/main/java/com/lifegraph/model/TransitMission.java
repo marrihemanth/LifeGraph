@@ -21,6 +21,8 @@ public class TransitMission {
     private String organType;
     private TransitRoute route;
     private LocalDateTime dispatchedAt;
+    private Double containerTemperature = 3.0;
+    private boolean sealIntact = true;
 
     public TransitMission() {}
 
@@ -99,4 +101,10 @@ public class TransitMission {
 
     public LocalDateTime getDispatchedAt() { return dispatchedAt; }
     public void setDispatchedAt(LocalDateTime dispatchedAt) { this.dispatchedAt = dispatchedAt; }
+
+    public Double getContainerTemperature() { return containerTemperature; }
+    public void setContainerTemperature(Double containerTemperature) { this.containerTemperature = containerTemperature; }
+
+    public boolean isSealIntact() { return sealIntact; }
+    public void setSealIntact(boolean sealIntact) { this.sealIntact = sealIntact; }
 }

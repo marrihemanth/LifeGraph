@@ -102,6 +102,18 @@ public class TransitService {
         return activeMission.get();
     }
 
+    /**
+     * Injects live IoT telemetry into the active mission.
+     * No-op when there is no active mission.
+     */
+    public synchronized void updateTelemetry(Double temperature, Boolean sealIntact) {
+        TransitMission mission = activeMission.get();
+        if (mission != null) {
+            if (temperature != null) mission.setContainerTemperature(temperature);
+            if (sealIntact  != null) mission.setSealIntact(sealIntact);
+        }
+    }
+
     public synchronized boolean completeMission() {
         TransitMission mission = activeMission.get();
         if (mission != null) {

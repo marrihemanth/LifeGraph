@@ -9,7 +9,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/transit")
-@CrossOrigin(origins = "http://localhost:5173")
+// CORS centralised in SecurityConfig — no @CrossOrigin needed
 public class TransitController {
 
     private final TransitService transitService;

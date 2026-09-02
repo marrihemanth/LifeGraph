@@ -1,5 +1,7 @@
-import { Dna, HeartPulse, Timer, CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
+import { Dna, HeartPulse, Timer, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import StatusBadge from './StatusBadge.jsx'
+import { maskAbha } from '../utils/masking.js'
 
 /**
  * PatientList — ranked match candidates for a given organ.
@@ -7,8 +9,22 @@ import StatusBadge from './StatusBadge.jsx'
  * Props:
  *   matches    – MatchResult array from backend (includes hlaScore, urgencyScore, transitProximityScore)
  *   onConfirm  – (organId, patientId) => void
+ *
+ * NHDMP Compliance (ABDM):
+ *   ABHA IDs are masked by default → "ABHA-****-****-8801".
+ *   Clinical staff may click the 👁️ eye icon to reveal the full identifier for
+ *   a specific patient row. The revealed state is local and ephemeral — it
+ *   does not persist across page refreshes or navigations.
  */
 export default function PatientList({ matches = [], onConfirm }) {
+  // Tracks which patient rows have the ABHA ID revealed.
+  // Key: patientId  Value: boolean (true = revealed)
+  const [revealedAbha, setRevealedAbha] = useState({})
+
+  const toggleAbha = (patientId) => {
+    setRevealedAbha(prev => ({ ...prev, [patientId]: !prev[patientId] }))
+  }
+
   if (matches.length === 0) {
     return (
       <div className="card text-center text-gray-500 py-10">
@@ -21,8 +37,13 @@ export default function PatientList({ matches = [], onConfirm }) {
     <div className="flex flex-col gap-3">
       {matches.map((m, i) => {
         const hlaPct      = ((m.hlaScore            ?? 0) * 100).toFixed(0)
-        const urgencyPct  = ((m.urgencyScore         ?? 0) * 10).toFixed(1)  // map [0,1] → [0,10] MELD display
+        const urgencyPct  = ((m.urgencyScore         ?? 0) * 10).toFixed(1)   // [0,1] → [0,10] MELD display
         const transitMins = (m.route?.estimatedMinutes ?? 0).toFixed(0)
+
+        const isRevealed  = !!revealedAbha[m.patientId]
+        const displayAbha = m.abhaId
+          ? (isRevealed ? m.abhaId : maskAbha(m.abhaId))
+          : null
 
         return (
           <div
@@ -44,23 +65,59 @@ export default function PatientList({ matches = [], onConfirm }) {
                 #{i + 1}
               </div>
 
-              {/* Patient ID + name + score bar */}
+              {/* Patient name + ABHA + score bar */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-0.5">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold text-white text-sm leading-tight">
                       {m.patientName || `Patient #${m.patientId}`}
                     </p>
-                    {m.abhaId && (
-                      <p className="text-[10px] font-mono text-cyan-500/80 leading-tight mt-0.5">
-                        🪪 {m.abhaId}
-                      </p>
+
+                    {/* ── ABHA ID row: masked by default, eye-icon reveals ── */}
+                    {displayAbha && (
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <p
+                          className={`text-[10px] font-mono leading-tight transition-all duration-300
+                            ${isRevealed
+                              ? 'text-amber-400/90'           // revealed → amber warning tint
+                              : 'text-cyan-500/70'}`}          // masked   → muted cyan
+                        >
+                          🪪 {displayAbha}
+                        </p>
+
+                        {/* Eye toggle button */}
+                        <button
+                          id={`abha-toggle-${m.patientId}`}
+                          onClick={() => toggleAbha(m.patientId)}
+                          title={isRevealed ? 'Hide ABHA ID' : 'Reveal full ABHA ID (clinical access)'}
+                          aria-pressed={isRevealed}
+                          aria-label={isRevealed ? 'Hide ABHA ID' : 'Reveal ABHA ID'}
+                          className={`flex-shrink-0 rounded p-0.5 transition-all duration-200
+                            focus:outline-none focus:ring-1 focus:ring-cyan-500/50
+                            ${isRevealed
+                              ? 'text-amber-400 hover:text-amber-300 hover:bg-amber-500/10'
+                              : 'text-gray-600 hover:text-cyan-400 hover:bg-cyan-500/10'}`}
+                        >
+                          {isRevealed
+                            ? <EyeOff className="h-3 w-3" />
+                            : <Eye    className="h-3 w-3" />}
+                        </button>
+
+                        {/* Clinical-access warning badge when revealed */}
+                        {isRevealed && (
+                          <span className="text-[9px] font-mono text-amber-500/70 uppercase tracking-wide">
+                            Clinical Access
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
+
                   <span className="font-mono text-xs text-emerald-400 flex-shrink-0 ml-2">
                     {((m.compatibilityScore ?? 0) * 100).toFixed(1)}%
                   </span>
                 </div>
+
                 {/* Score progress bar */}
                 <div className="h-1.5 rounded-full bg-gray-700/60 overflow-hidden">
                   <div

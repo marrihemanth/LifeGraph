@@ -150,11 +150,16 @@ public class TransitService {
         int midIndex = path.size() / 2;
         Long blockedNode = path.get(midIndex);
 
-        // Mutate the live graph — 100× time penalty
+        // Mutate the live graph — 100× time penalty (baseline is untouched)
         hospitalGraph.penalizeNode(blockedNode, 100.0);
 
-        // Re-run Dijkstra on the penalised graph
-        long window = 240L; // fallback ischemic window
+        // Re-run Dijkstra using the organ's actual remaining ischemic window (BUG-010 fix)
+        long window = 240L; // fallback when no organ is attached to mission
+        if (mission.getOrganId() != null) {
+            window = organRepo.findById(mission.getOrganId())
+                    .map(Organ::remainingWindowMinutes)
+                    .orElse(240L);
+        }
         TransitRoute detour = dijkstra.findShortestPath(
                 mission.getSourceHospitalId(),
                 mission.getTargetHospitalId(),
@@ -184,6 +189,12 @@ public class TransitService {
                 });
             }
             activeMission.set(null);
+
+            // ── BUG-005 fix: restore graph to baseline weights ─────────────────
+            // Erases any chokepoint penalty applied during this mission so the
+            // next dispatch always starts from a clean, unpenalised graph state.
+            hospitalGraph.restoreOriginalWeights();
+
             return true;
         }
         return false;

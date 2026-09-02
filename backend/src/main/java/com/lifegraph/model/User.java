@@ -14,7 +14,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
-    private String password; // Storing as plain text for hackathon/prototype simplicity
+    private String password; // BCrypt-hashed — never store plain text
 
     @Column(nullable = false)
     private String name;

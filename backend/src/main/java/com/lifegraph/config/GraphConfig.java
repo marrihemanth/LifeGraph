@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,7 +35,8 @@ public class GraphConfig {
                                      DonorRepository     donorRepo,
                                      PatientRepository   patientRepo,
                                      OrganRepository     organRepo,
-                                     UserRepository      userRepo) {
+                                     UserRepository      userRepo,
+                                     PasswordEncoder     passwordEncoder) {
         return args -> {
 
             // ── 1. Seed Hyderabad hospital nodes ──────────────────────────────
@@ -146,9 +148,19 @@ public class GraphConfig {
             o2.setStatus(OrganStatus.AVAILABLE);
             organRepo.save(o2);
 
-            // ── 7. Seed sample Users (Roles) ──────────────────────────────────
-            userRepo.save(new User("admin@nims.org",       "nims123",   "Dr. Ramesh (Admin)",       Role.HOSPITAL_STAFF, nims.getId()));
-            userRepo.save(new User("driver@lifegraph.org", "driver123", "Raj (Ambulance Unit 5)",  Role.DRIVER,         null));
+            // ── 7. Seed sample Users (BCrypt-hashed passwords) ────────────────
+            // Plain-text equivalents for dev login:
+            //   Hospital staff : admin@nims.org       / nims123
+            //   Driver         : driver@lifegraph.org / driver123
+            userRepo.save(new User("admin@nims.org",
+                    passwordEncoder.encode("nims123"),
+                    "Dr. Ramesh (Admin)",
+                    Role.HOSPITAL_STAFF, nims.getId()));
+
+            userRepo.save(new User("driver@lifegraph.org",
+                    passwordEncoder.encode("driver123"),
+                    "Raj (Ambulance Unit 5)",
+                    Role.DRIVER, null));
 
             log.info("Seed data complete: donors={}, patients={}, organs={}, users={}",
                      donorRepo.count(), patientRepo.count(), organRepo.count(), userRepo.count());

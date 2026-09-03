@@ -84,15 +84,48 @@ The platform enforces strict role-based access control (RBAC):
 
 ## 🛠 Tech Stack
 
-### Core Technologies
-| Component | Technology | Purpose |
+### Frontend
+| Technology | Version | Purpose |
 |---|---|---|
-| **Frontend** | React 18, Vite, Tailwind CSS | High-performance dashboard and dedicated mobile-friendly driver view |
-| **Backend** | Java 17+, Spring Boot 3.x | Scalable REST API, microservices, and security validation |
-| **Security** | Spring Security, JJWT | Role-based authentication (`ROLE_HOSPITAL`, `ROLE_DRIVER`) |
-| **Database** | PostgreSQL / Spring Data JPA | Relational storage for corridor missions, road networks, and accounts |
-| **Routing** | Dijkstra / A* Graph Algorithms | Dynamic path computation with live-traffic-weighted edges |
-| **DevOps** | Docker, Docker Compose | Multi-container automated provisioning and deployment |
+| **React** | 18.x | Declarative UI library for hospital dashboards and mobile-friendly driver view |
+| **Vite** | 5.x | Next-generation frontend build tool and local dev server |
+| **Tailwind CSS** | 3.x | Utility-first CSS framework for responsive operational views |
+| **Axios** | Latest | Promise-based HTTP client for API consumption |
+
+### Backend
+| Technology | Version | Purpose |
+|---|---|---|
+| **Java** | 17+ | Core object-oriented programming language |
+| **Spring Boot** | 3.x | Enterprise application framework for RESTful microservices |
+| **Spring Data JPA**| Latest | Data persistence, ORM, and repository abstraction layer |
+| **Maven** | 3.9+ | Build lifecycle, dependency management, and packaging |
+
+### Security & Authentication
+| Technology | Purpose |
+|---|---|
+| **Spring Security** | Fine-grained endpoint filtering and security context management |
+| **JSON Web Tokens (JJWT)** | Stateless bearer token authentication |
+| **Role-Based Access Control (RBAC)** | Strict policy separation between `ROLE_HOSPITAL` and `ROLE_DRIVER` |
+
+### Database & Storage
+| Technology | Purpose |
+|---|---|
+| **PostgreSQL** | Primary relational database for corridors, user profiles, and spatial nodes |
+| **H2 Database** | Lightweight in-memory database used for local unit and integration tests |
+
+### Routing & Optimization Algorithms
+| Algorithm / Model | Purpose |
+|---|---|
+| **Dijkstra's Algorithm** | Shortest path computation across static graph topology |
+| **A\* Search Algorithm** | Heuristic-accelerated dynamic routing factoring live traffic edge weights |
+| **Multi-Locus HLA Matching** | Immunological scoring model for clinical donor-recipient allocation |
+
+### Infrastructure, IoT & Protocols
+| Component | Purpose |
+|---|---|
+| **Docker & Docker Compose** | Containerized orchestration and multi-service deployment |
+| **Emergency Vehicle Preemption (EVP)** | Standardized communication protocol for automated traffic light preemption |
+| **ABDM / ABHA Sandbox** | Healthcare data architecture and regulatory compliance alignment |
 
 ---
 

@@ -5,12 +5,13 @@
 ![Java](https://img.shields.io/badge/Java-17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.x-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-**An intelligent logistics and automated green corridor optimization platform designed to eliminate transport delays for organ transplants.**
+**An automated green corridor optimization platform designed to eliminate transport delays for organ transplants with role-segregated access for Hospital Coordinators and Ambulance Drivers.**
 
-[Features](#-features) · [Tech Stack](#-tech-stack) · [Workflow](#-system-workflow) · [Getting Started](#-getting-started) · [Project Structure](#-project-structure) · [API Reference](#-api-reference) · [Edge Handling](#-fault-tolerance--edge-handling)
+[Workflow](#-system-workflow) · [Role-Based Access](#-role-based-access--permissions) · [Tech Stack](#-tech-stack) · [Project Structure](#-project-structure) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Fault Tolerance](#-fault-tolerance--edge-handling)
 
 </div>
 
@@ -18,147 +19,87 @@
 
 ## 📋 Overview
 
-**LifeGraph** resolves critical time-to-transplant constraints by replacing manual, phone-call-driven green corridor setups with an automated, API-driven routing and traffic preemption platform. 
+**LifeGraph** resolves critical ischemic time constraints during organ transplants by replacing manual phone-call-driven coordination with an automated, API-driven transit engine.
 
-Vital transplant organs (such as hearts and lungs) have strict cold ischemic time windows (~4 hours). LifeGraph connects donor hospitals, transplant recipient centers, and municipal traffic authorities into a unified system that dynamically calculates optimal transit routes, preempts signals via Emergency Vehicle Preemption (EVP) standards, and maintains a tamper-evident audit trail aligned with organ transplant regulations.
-
----
-
-## ✨ Features
-
-### 🚦 Dynamic Green Corridor Engine
-- Real-time road graph calculation using dynamic edge weights.
-- Automatic route re-planning around traffic spikes to prevent transit delays.
-- Visual step-by-step corridor tracking for dispatchers and transit drivers.
-
-### 📡 Automated Signal Preemption (EVP)
-- API integration with municipal traffic management systems.
-- Automated corridor preemption adhering to standard Emergency Vehicle Preemption protocols.
-- Elimination of manual police-to-signal phone coordination.
-
-### 🧬 HLA Multi-Factor Organ Allocation
-- Multi-locus HLA scoring engine for donor-recipient immunological compatibility.
-- Clinically grounded, transparent, and fair recipient allocation scoring.
-- Full compliance and alignment with national organ transplant protocols.
-
-### 🛡️ Auditing, Privacy & Security
-- 100% digital, tamper-evident audit logs tracing allocation decisions and transit milestones.
-- Role-based access control (RBAC) and JWT authentication to protect confidential medical and donor data.
-- Standardized data exchange designed to align with Ayushman Bharat Digital Mission (ABDM/ABHA) sandboxes.
-
----
-
-## 🛠 Tech Stack
-
-### Architecture & Frameworks
-| Layer / Component | Technology | Purpose |
-|---|---|---|
-| **Frontend** | React 18, Tailwind CSS | Command dashboards for hospital dispatchers and traffic management centers |
-| **Backend Framework** | Java 17+, Spring Boot 3.x | Scalable microservices handling routing, organ matching, and telemetry |
-| **Security & Auth** | Spring Security, JWT | Role-based authorization for hospital staff, drivers, and administrators |
-| **Database & Persistence** | PostgreSQL / Spring Data JPA | Relational storage for hospital nodes, allocation logs, and transit records |
-| **Containerization** | Docker, Docker Compose | Containerized application setup for development and deployment environments |
-
-### Algorithms & Standards
-| Domain | Algorithm / Standard | Purpose |
-|---|---|---|
-| **Route Optimization** | Dijkstra / A* Search Algorithm | Shortest-path routing updated dynamically with live congestion data |
-| **Organ Matching** | Multi-Locus HLA Scoring Engine | Clinical immunological compatibility calculation |
-| **Traffic Integration** | Emergency Vehicle Preemption (EVP) | Signal clearing protocols across transit intersections |
-| **Healthcare Compliance** | ABDM Sandbox & THOTA Compliant | Patient identity standards and legal compliance for organ distribution |
+The platform enforces strict role-based access control (RBAC):
+- **Hospital Coordinators** manage donor/recipient matching via multi-locus HLA scoring, initiate dynamic green corridors, request traffic signal preemption, and track end-to-end logistics.
+- **Ambulance Drivers** have a dedicated, distraction-free interface restricted strictly to viewing the turn-by-turn route, live corridor ETA, and real-time transit directions.
 
 ---
 
 ## 🔄 System Workflow
 
 ```
-┌─────────────────┐       ┌──────────────────────┐       ┌─────────────────────┐
-│  Donor Hospital │ ----> │  HLA Scoring Engine  │ ----> │ Recipient Selected  │
-└─────────────────┘       └──────────────────────┘       └──────────┬──────────┘
-                                                                    │
-                                                                    ▼
-┌─────────────────┐       ┌──────────────────────┐       ┌─────────────────────┐
-│ Traffic Command │ <---- │ Signal Preemption    │ <---- │ Routing Engine      │
-│ (Cleared Paths) │       │ (EVP Integration)    │       │ (Dijkstra / A*)     │
-└────────┬────────┘       └──────────────────────┘       └──────────┬──────────┘
-         │                                                          │
-         └───────────────────────────┬──────────────────────────────┘
-                                     ▼
-                       ┌───────────────────────────┐
-                       │   Live Green Corridor     │
-                       │ (Real-time Telemetry/ETA) │
-                       └─────────────┬─────────────┘
-                                     ▼
-                       ┌───────────────────────────┐
-                       │  Operating Center Delivery│
-                       │ & Immutable Digital Audit │
-                       └───────────────────────────┘
+[ Donor Hospital Coordinator ]
+              │
+              ▼
+   [ HLA Matching Engine ]
+   (Multi-locus compatibility scoring)
+              │
+              ▼
+[ Select Recipient & Create Corridor ]
+              │
+              ├───► [ Routing Engine (Dijkstra / A*) ] ───► Computes dynamic lowest-congestion path
+              │
+              ├───► [ Signal Preemption (EVP API) ]   ───► Sends automated clear requests to traffic authority
+              │
+              └───► [ Active Mission Dispatched ]
+                               │
+            ┌──────────────────┴──────────────────┐
+            ▼                                     ▼
+[ Hospital Coordinator Portal ]         [ Driver View (Restricted) ]
+- Full audit logs                       - Live navigation map
+- Inter-hospital telemetry              - Real-time ETA updates
+- Signal clearance status               - Corridor route ONLY
+- Medical records                       - (No medical/matching data)
+            │                                     │
+            └──────────────────┬──────────────────┘
+                               ▼
+               [ Safe Delivery at Recipient OR ]
+                               │
+                               ▼
+            [ Immutable Audit Log Generated (THOTA) ]
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🔒 Role-Based Access & Permissions
 
-### Prerequisites
-
-- **Java 17** or higher
-- **Node.js** (v18+) and **npm**
-- **Docker Engine** & **Docker Compose**
-- **Maven** (or the included Maven Wrapper)
-
-### 1. Clone the Repository
-
-```bash
-git clone [https://github.com/your-username/lifegraph.git](https://github.com/your-username/lifegraph.git)
-cd lifegraph
+```
+┌────────────────────────────────────────┬──────────────────┬──────────────────┐
+│ Feature / Resource                     │ Hospital Admin   │ Ambulance Driver │
+├────────────────────────────────────────┼──────────────────┼──────────────────┤
+│ Donor & Recipient Intake               │        ✅        │        ❌        │
+│ Run HLA Multi-Locus Compatibility      │        ✅        │        ❌        │
+│ Create & Cancel Green Corridors        │        ✅        │        ❌        │
+│ Trigger Signal Preemption (EVP)        │        ✅        │        ❌        │
+│ View Compliance Logs & Audit Trail     │        ✅        │        ❌        │
+│ View Live Turn-by-Turn Corridor Route  │        ✅        │        ✅        │
+│ Receive Dynamic ETA & Traffic Updates  │        ✅        │        ✅        │
+│ Medical Record & Patient Information   │        ✅        │        ❌        │
+└────────────────────────────────────────┴──────────────────┴──────────────────┘
 ```
 
-### 2. Environment Configuration
+---
 
-Create a `.env` file in the root directory:
+## 🛠 Tech Stack
 
-```env
-SERVER_PORT=8080
-JWT_SECRET=your_jwt_secret_key_here
-TRAFFIC_API_KEY=your_traffic_service_api_key
-ABDM_CLIENT_ID=your_abdm_sandbox_client_id
-ABDM_CLIENT_SECRET=your_abdm_sandbox_secret
-```
-
-### 3. Run with Docker Compose (Recommended)
-
-To run the entire system (Frontend, Backend, and Database):
-
-```bash
-docker-compose up --build -d
-```
-
-- Frontend runs at: `http://localhost:3000`
-- Backend runs at: `http://localhost:8080`
-- API Documentation: `http://localhost:8080/swagger-ui.html`
-
-### 4. Manual Local Setup
-
-#### Backend Setup
-```bash
-cd backend
-./mvnw clean install
-./mvnw spring-boot:run
-```
-
-#### Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### Core Technologies
+| Component | Technology | Purpose |
+|---|---|---|
+| **Frontend** | React 18, Vite, Tailwind CSS | High-performance dashboard and dedicated mobile-friendly driver view |
+| **Backend** | Java 17+, Spring Boot 3.x | Scalable REST API, microservices, and security validation |
+| **Security** | Spring Security, JJWT | Role-based authentication (`ROLE_HOSPITAL`, `ROLE_DRIVER`) |
+| **Database** | PostgreSQL / Spring Data JPA | Relational storage for corridor missions, road networks, and accounts |
+| **Routing** | Dijkstra / A* Graph Algorithms | Dynamic path computation with live-traffic-weighted edges |
+| **DevOps** | Docker, Docker Compose | Multi-container automated provisioning and deployment |
 
 ---
 
 ## 📁 Project Structure
 
 ```
-lifegraph/
+LifeGraph/
 ├── docker-compose.yml
 ├── .env.example
 ├── backend/
@@ -171,13 +112,13 @@ lifegraph/
 │       ├── controller/
 │       │   ├── AuthController.java
 │       │   ├── CorridorController.java
-│       │   ├── RoutingController.java
+│       │   ├── DriverNavigationController.java      # Driver-exclusive route endpoint
 │       │   ├── AllocationController.java
 │       │   └── AuditController.java
 │       ├── service/
 │       │   ├── AuthService.java
-│       │   ├── RoutingService.java
-│       │   ├── SignalPreemptionService.java
+│       │   ├── CorridorService.java
+│       │   ├── RoutingEngineService.java
 │       │   ├── HLAMatchingService.java
 │       │   └── AuditService.java
 │       ├── routing/
@@ -188,15 +129,17 @@ lifegraph/
 │       ├── repository/
 │       │   ├── UserRepository.java
 │       │   ├── CorridorRepository.java
-│       │   └── AuditRepository.java
+│       │   └── AuditLogRepository.java
 │       ├── entity/
 │       │   ├── User.java
+│       │   ├── Role.java                            # HOSPITAL_ADMIN, DRIVER
 │       │   ├── Corridor.java
 │       │   ├── OrganRecord.java
 │       │   └── AuditLog.java
 │       └── security/
 │           ├── JwtUtil.java
-│           └── JwtAuthFilter.java
+│           ├── JwtAuthFilter.java
+│           └── UserDetailsServiceImpl.java
 │
 └── frontend/
     ├── index.html
@@ -205,21 +148,92 @@ lifegraph/
     └── src/
         ├── main.jsx
         ├── App.jsx
+        ├── routes/
+        │   ├── AppRoutes.jsx
+        │   ├── ProtectedRoute.jsx
+        │   └── DriverRouteGuard.jsx                 # Blocks driver from hospital pages
         ├── api/
         │   ├── axios.js
+        │   ├── authApi.js
         │   ├── corridorApi.js
-        │   ├── routingApi.js
-        │   └── allocationApi.js
+        │   └── driverNavigationApi.js
         ├── components/
         │   ├── Navbar.jsx
         │   ├── LiveMap.jsx
-        │   ├── CorridorTracker.jsx
-        │   └── AuditTable.jsx
+        │   └── ETAIndicator.jsx
         └── pages/
-            ├── Dashboard.jsx
-            ├── CorridorControlPage.jsx
-            ├── OrganMatchingPage.jsx
-            └── AuditLogPage.jsx
+            ├── LoginPage.jsx
+            ├── hospital/
+            │   ├── HospitalDashboard.jsx
+            │   ├── CreateCorridorPage.jsx
+            │   ├── HLAMatchingPage.jsx
+            │   └── AuditLogsPage.jsx
+            └── driver/
+                └── DriverRouteView.jsx              # Restricted UI: map & directions only
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Java 17** or higher
+- **Node.js** (v18+) and **npm**
+- **Docker** and **Docker Compose**
+- **Maven** (or use the included wrapper `./mvnw`)
+
+---
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/marrihemanth/LifeGraph.git](https://github.com/marrihemanth/LifeGraph.git)
+cd LifeGraph
+```
+
+---
+
+### 2. Environment Variables
+Create an environment file:
+```bash
+cp .env.example .env
+```
+Populate `.env` with your credentials:
+```env
+SERVER_PORT=8080
+JWT_SECRET=your_super_secret_jwt_key_here
+TRAFFIC_API_KEY=your_traffic_data_provider_key
+DATABASE_URL=jdbc:postgresql://postgres:5432/lifegraph
+DATABASE_USER=postgres
+DATABASE_PASSWORD=postgres
+```
+
+---
+
+### 3. Run with Docker (Recommended)
+```bash
+docker-compose up --build -d
+```
+Access the services at:
+- **Web App:** `http://localhost:5173`
+- **Backend API:** `http://localhost:8080`
+- **API Documentation:** `http://localhost:8080/swagger-ui.html`
+
+---
+
+### 4. Local Development Setup
+
+#### Backend
+```bash
+cd backend
+./mvnw clean install
+./mvnw spring-boot:run
+```
+
+#### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 ---
@@ -229,58 +243,36 @@ lifegraph/
 ### Base URL: `http://localhost:8080/api`
 
 ### Authentication
-| Method | Endpoint | Description | Auth |
+| Method | Endpoint | Description | Permitted Roles |
 |---|---|---|---|
-| `POST` | `/auth/login` | Authenticate and obtain JWT token | ❌ |
-| `POST` | `/auth/register` | Register new hospital/coordinator node | 🔒 Admin |
+| `POST` | `/auth/login` | User login (returns JWT token and role) | Public |
+| `POST` | `/auth/register` | Register new user account | Public / Admin |
 
-### Green Corridor & Routing
-| Method | Endpoint | Description | Auth |
+### Ambulance Driver Endpoints (Restricted Access)
+| Method | Endpoint | Description | Permitted Roles |
 |---|---|---|---|
-| `POST` | `/corridor/create` | Initialize an active green corridor instance | 🔒 Coordinator |
-| `GET` | `/corridor/active` | Fetch all ongoing green corridors | 🔒 Hospital / Authority |
-| `POST` | `/routing/calculate` | Compute dynamic fastest path via Dijkstra/A* | 🔒 Coordinator |
-| `POST` | `/routing/preempt-signals` | Dispatch EVP signal clearance to traffic API | 🔒 Authority |
+| `GET` | `/driver/active-corridor` | Get the assigned active corridor details | `ROLE_DRIVER` |
+| `GET` | `/driver/route/{corridorId}` | Get turn-by-turn route path and waypoints ONLY | `ROLE_DRIVER` |
+| `POST` | `/driver/telemetry` | Send live GPS coordinates from ambulance | `ROLE_DRIVER` |
 
-### Organ Matching & Compliance
-| Method | Endpoint | Description | Auth |
+### Hospital Coordinator Endpoints
+| Method | Endpoint | Description | Permitted Roles |
 |---|---|---|---|
-| `POST` | `/allocation/match` | Compute HLA match ranking for donor organ | 🔒 Medical Coordinator |
-| `GET` | `/audit/logs` | Fetch immutable compliance and transit history | 🔒 Admin / Regulator |
-
----
-
-## 🔒 Role-Based Access Control
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                        LifeGraph                        │
-├──────────────┬──────────────────────────┬───────────────┤
-│ Hospital /   │ Transit & Police         │ System Admin  │
-│ Medical Unit │ Authority                │ & Regulators  │
-├──────────────┼──────────────────────────┼───────────────┤
-│ Enter donor  │ Receive corridor route   │ Full system   │
-│ & recipient  │ alerts                   │ access        │
-│ parameters   │                          │               │
-│              │ Preempt traffic signals  │ View full     │
-│ Run HLA      │ across designated nodes  │ tamper-evident│
-│ scoring      │                          │ audit logs    │
-│              │ Broadcast ETA updates    │               │
-│ Initiate     │ to intersections         │ Oversee node  │
-│ corridor     │                          │ integrations  │
-└──────────────┴──────────────────────────┴───────────────┘
-```
+| `POST` | `/corridor/create` | Initialize corridor mission with hospitals and organ data | `ROLE_HOSPITAL` |
+| `POST` | `/corridor/{id}/preempt-signals`| Trigger Emergency Vehicle Preemption along route | `ROLE_HOSPITAL` |
+| `POST` | `/allocation/hla-score` | Compute compatibility score across candidate recipients | `ROLE_HOSPITAL` |
+| `GET` | `/audit/logs` | Fetch legal and operational audit logs | `ROLE_HOSPITAL` |
 
 ---
 
 ## 🛡 Fault Tolerance & Edge Handling
 
-| Incident | Risk | LifeGraph Mitigation Strategy |
+| Failure Scenario | Risk | System Mitigation |
 |---|---|---|
-| **Traffic API Failure** | Loss of dynamic speed feeds | Fallback engine reverts immediately to baseline historical network weights |
-| **Network Signal Drops** | Disconnection during ambulance transit | Client-side event queuing with automatic resynchronization upon signal restoration |
-| **Signal Preemption Failure** | Intersections fail to flip green automatically | Graceful system degradation: alerts broadcasted directly to manual patrol units |
-| **Data Integrity Exposure** | Interception of recipient medical details | Strict JWT token verification and end-to-end data encryption |
+| **Traffic Data Outage** | Route calculations stall | Fallback engine uses static historical road network weights immediately |
+| **Network Signal Loss** | Driver app drops connectivity in tunnels | Client caches complete route locally; telemetry buffers offline and pushes on reconnect |
+| **Signal Preemption Timeout** | Automated intersection fails to respond | Degrades gracefully by alerting the nearest police dispatch unit |
+| **Unauthorized Data Access** | Driver attempts to read patient medical records | API-level RBAC blocks any endpoint outside `/api/driver/*` with HTTP 403 Forbidden |
 
 ---
 
